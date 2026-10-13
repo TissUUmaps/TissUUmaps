@@ -9,3 +9,6 @@ export const ViewerControlAnchor = {
 
 export type ViewerControlAnchor =
   (typeof ViewerControlAnchor)[keyof typeof ViewerControlAnchor];
+
+/** Marks the container of a viewer control that is left out of captures */
+export const excludedFromCaptureAttribute = "data-excluded-from-capture";

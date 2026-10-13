@@ -2,7 +2,10 @@ import { type ReactNode, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { useOpenSeadragonContext } from "../../context/OpenSeadragonContextContext";
-import type { ViewerControlAnchor } from "./types";
+import {
+  type ViewerControlAnchor,
+  excludedFromCaptureAttribute,
+} from "./types";
 
 export { ViewerControlAnchor } from "./types";
 
@@ -11,6 +14,13 @@ export type ViewerControlProps = {
   attachToViewer?: boolean;
   autoFade?: boolean;
   children?: ReactNode;
+
+  /**
+   * Whether the control is left out of captures (see `drawViewerToCanvas`)
+   *
+   * @defaultValue `false`
+   */
+  excludedFromCapture?: boolean;
 };
 
 export function ViewerControl({
@@ -18,6 +28,7 @@ export function ViewerControl({
   attachToViewer,
   autoFade,
   children,
+  excludedFromCapture = false,
 }: ViewerControlProps) {
   const [container] = useState(() => document.createElement("div"));
   const [isAttached, setIsAttached] = useState(false);
@@ -43,6 +54,13 @@ export function ViewerControl({
       }
     };
   }, [context, container, anchor, attachToViewer, autoFade]);
+
+  useEffect(() => {
+    container.toggleAttribute(
+      excludedFromCaptureAttribute,
+      excludedFromCapture,
+    );
+  }, [container, excludedFromCapture]);
 
   // Base UI lists composite items (slider thumbs, toggle group items) in a
   // layout effect and ignores nodes that are not yet in the document, so the

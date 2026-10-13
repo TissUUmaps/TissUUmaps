@@ -29,6 +29,9 @@
     "clean": "rm -rf build dist node_modules",
     "test": "vitest run --passWithNoTests"
   },
+  "dependencies": {
+    "modern-screenshot": "^4.7.0"
+  },
   "devDependencies": {
     "@tissuumaps/core": "workspace:^",
     "@tissuumaps/render": "workspace:^",
