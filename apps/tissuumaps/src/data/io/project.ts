@@ -10,6 +10,7 @@ import {
   createProject,
 } from "@tissuumaps/core";
 
+import { downloadBlob } from "@/lib/downloadBlob";
 import { appStore } from "@/stores/app";
 import { projectStore } from "@/stores/project";
 
@@ -439,12 +440,7 @@ export async function downloadProject(
     { name, signal },
   );
   signal?.throwIfAborted();
-  const projectUrl = URL.createObjectURL(projectFile);
-  const projectLink = document.createElement("a");
-  projectLink.download = projectFile.name;
-  projectLink.href = projectUrl;
-  projectLink.click();
-  setTimeout(() => URL.revokeObjectURL(projectUrl), 60_000);
+  downloadBlob(projectFile, projectFile.name);
 }
 
 /**
