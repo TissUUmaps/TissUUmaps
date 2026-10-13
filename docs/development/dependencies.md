@@ -29,6 +29,7 @@ sidebar_position: 5
 - JSON Forms (JSON Schema-based form renderer)
 - TanStack Table + TanStack Virtual (virtualized data tables)
 - @uiw/react-color (color picker)
+- modern-screenshot (viewport capture)
 
 ## Data loading
 

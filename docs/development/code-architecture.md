@@ -115,8 +115,8 @@ This package contains the rendering backends and exposes the core TissUUmaps ren
 
 **Contexts** wrap the underlying rendering technology and manage shared low-level state:
 
-- `OpenSeadragonContext` wraps an `OpenSeadragon.Viewer`, managing viewer options, animation handlers, world bounds, and the (asynchronous, FIFO-ordered) addition/removal of `OpenSeadragon.TiledImage` instances.
-- `WebGLContext` wraps a `WebGL2RenderingContext`, providing helpers for creating programs, buffers, and textures, as well as canvas resizing. Context loss and restoration are handled by `@tissuumaps/react`.
+- `OpenSeadragonContext` wraps an `OpenSeadragon.Viewer`, managing viewer options, animation handlers, world bounds, and the (asynchronous, FIFO-ordered) addition/removal of `OpenSeadragon.TiledImage` instances. `setPixelDensityRatio()` redraws the viewer at another pixel density ratio, e.g. for a high-resolution capture.
+- `WebGLContext` wraps a `WebGL2RenderingContext`, providing helpers for creating programs, buffers, and textures, as well as canvas resizing at a given pixel density ratio. Context loss and restoration are handled by `@tissuumaps/react`.
 
 **Renderers** track the state of the objects currently displayed and reconcile changes in the application state (layers, objects, attribute maps) with the rendering context via a `synchronize()` method:
 
@@ -162,7 +162,7 @@ Each plugin has its own dedicated directory and is separately exported in the `p
 
 The TissUUmaps `Viewer` component uses an adapter pattern facilitated by the `ViewerAdapter` interface, which decouples rendering from any particular application state management. It makes use of custom hooks that each encapsulate one rendering backend from `@tissuumaps/render` (separation of concerns): `useOpenSeadragon` (image and labels renderers), `useWebGL` (points and shapes renderers, including WebGL context loss and restoration), and `useSVG` (interactive drawing overlay). The WebGL canvas element and the SVG overlay element are appended as children to the `viewer.canvas` div element (child of the `viewer.container` div element, parent of the `viewer.drawer.canvas` canvas element) to allow for proper compositioning, where `viewer` is the `OpenSeadragon.Viewer` instance. The WebGL renderers' bounds are fed back into the OpenSeadragon world bounds, so that points and shapes count towards the navigable area.
 
-The package exports `Viewer`, `ViewerAdapter`, `ViewerControl`/`ViewerControlAnchor` for overlaying controls on the viewer, and the `useViewportChange` hook. A `Viewer` ref exposes the active `OpenSeadragonContext` (`null` until the viewer is ready), e.g. to call `resetViewport()`. Components inside the `Viewer` follow viewport changes with `useViewportChange`, outside of React state. Internally, the active `OpenSeadragonContext` is exposed to descendant components via a React context (`OpenSeadragonContextProvider`), which is not part of the public API. The package is styling-agnostic and forwards `className` verbatim.
+The package exports `Viewer`, `ViewerAdapter`, `ViewerControl`/`ViewerControlAnchor` for overlaying controls on the viewer, the `useViewportChange` hook, and `drawViewerToCanvas`, which draws a viewer with its controls onto a canvas, e.g. to capture it. A `Viewer` ref exposes the active `OpenSeadragonContext` (`null` until the viewer is ready), e.g. to call `resetViewport()`. Components inside the `Viewer` follow viewport changes with `useViewportChange`, outside of React state. Internally, the active `OpenSeadragonContext` is exposed to descendant components via a React context (`OpenSeadragonContextProvider`), which is not part of the public API. The package is styling-agnostic and forwards `className` verbatim.
 
 ## TissUUmaps (tissuumaps)
 
