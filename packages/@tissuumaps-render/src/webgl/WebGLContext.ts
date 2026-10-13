@@ -5,8 +5,15 @@ import { AsyncUtils, type Dims, type TypedArray } from "@tissuumaps/core";
  * creating shaders, programs, buffers, and textures
  */
 export class WebGLContext {
-  // https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/canvas#maximum_canvas_size
-  private static readonly _maxCanvasSize = 4096;
+  /**
+   * The largest width and height of the canvas that the GPU can draw to, in
+   * pixels
+   *
+   * Browsers shrink a larger drawing buffer on their own, without keeping its
+   * aspect ratio, see
+   * https://registry.khronos.org/webgl/specs/latest/1.0/#2.2
+   */
+  private readonly _maxCanvasSize: number;
 
   readonly gl: WebGL2RenderingContext;
   /** The largest width and height of a texture that the GPU supports, in texels */
@@ -31,6 +38,13 @@ export class WebGLContext {
     this.maxTextureSize = gl.getParameter(
       WebGL2RenderingContext.MAX_TEXTURE_SIZE,
     ) as number;
+    const maxViewportDims = gl.getParameter(
+      WebGL2RenderingContext.MAX_VIEWPORT_DIMS,
+    ) as Int32Array;
+    const maxRenderbufferSize = gl.getParameter(
+      WebGL2RenderingContext.MAX_RENDERBUFFER_SIZE,
+    ) as number;
+    this._maxCanvasSize = Math.min(...maxViewportDims, maxRenderbufferSize);
   }
 
   /**
@@ -52,11 +66,8 @@ export class WebGLContext {
     if (width <= 0 || height <= 0) {
       width = 1;
       height = 1;
-    } else if (
-      width > WebGLContext._maxCanvasSize ||
-      height > WebGLContext._maxCanvasSize
-    ) {
-      const scale = WebGLContext._maxCanvasSize / Math.max(width, height);
+    } else if (width > this._maxCanvasSize || height > this._maxCanvasSize) {
+      const scale = this._maxCanvasSize / Math.max(width, height);
       width = Math.floor(width * scale);
       height = Math.floor(height * scale);
     }

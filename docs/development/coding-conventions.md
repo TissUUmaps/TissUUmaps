@@ -29,7 +29,7 @@ Conversely, we do not like shortcuts and "quick solutions", premature optimizati
   export type Shape = (typeof Shape)[keyof typeof Shape];
   ```
 
-- Constants are camelCase with a TSDoc comment, not `SCREAMING_CASE`. A constant used by a single class is a `private static readonly` member of that class (`_maxCanvasSize`); all others are module-level `const` declarations.
+- Constants are camelCase with a TSDoc comment, not `SCREAMING_CASE`. A constant used by a single class is a `private static readonly` member of that class (`_maxGridSize`); all others are module-level `const` declarations.
 - Generic type parameters are prefixed with `T` (`TData`, `TValue`), not single letters beyond the trivial `T`.
 
 ## Classes
