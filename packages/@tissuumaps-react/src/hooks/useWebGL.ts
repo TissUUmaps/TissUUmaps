@@ -89,7 +89,10 @@ export function useWebGL(adapter: ViewerAdapter) {
   const [glReady, setGLReady] = useState(false);
 
   const viewportRef = useRef<Rect | null>(null);
-  const containerSizeRef = useRef<Dims | null>(null);
+  const canvasSizeRef = useRef<{
+    containerSize: Dims;
+    pixelDensityRatio: number;
+  } | null>(null);
 
   const [syncPoints, dispatchSyncPoints] = useReducer((x) => x + 1, 0);
   const [syncShapes, dispatchSyncShapes] = useReducer((x) => x + 1, 0);
@@ -117,23 +120,27 @@ export function useWebGL(adapter: ViewerAdapter) {
     }
   }, []);
 
-  const setGLContainerSize = useCallback((containerSize: Dims) => {
-    containerSizeRef.current = containerSize;
-    if (glRef.current !== null) {
-      const redraw = glRef.current.context.resizeCanvas(
-        glRef.current.canvas,
-        containerSize,
-      );
-      // OSD raises "resize" before it updates the viewport bounds, so this
-      // draws the old viewport and is superseded by the viewport-change draw
-      // later in the same update - except on a resize that leaves the bounds
-      // unchanged, where it is the only draw that refills the resized, and
-      // therefore blank, canvas.
-      if (redraw) {
-        drawGL(glRef.current); // keep direct to avoid lags!
+  const setGLContainerSize = useCallback(
+    (containerSize: Dims, pixelDensityRatio: number) => {
+      canvasSizeRef.current = { containerSize, pixelDensityRatio };
+      if (glRef.current !== null) {
+        const redraw = glRef.current.context.resizeCanvas(
+          glRef.current.canvas,
+          containerSize,
+          pixelDensityRatio,
+        );
+        // OSD raises "resize" before it updates the viewport bounds, so this
+        // draws the old viewport and is superseded by the viewport-change draw
+        // later in the same update - except on a resize that leaves the bounds
+        // unchanged, where it is the only draw that refills the resized, and
+        // therefore blank, canvas.
+        if (redraw) {
+          drawGL(glRef.current); // keep direct to avoid lags!
+        }
       }
-    }
-  }, []);
+    },
+    [],
+  );
 
   const initGL = useCallback((parentOrNull: HTMLElement | null) => {
     if (parentOrNull === null) {
@@ -145,8 +152,9 @@ export function useWebGL(adapter: ViewerAdapter) {
     async function startGL() {
       abortController.signal.throwIfAborted();
       const context = new WebGLContext(canvas);
-      if (containerSizeRef.current !== null) {
-        context.resizeCanvas(canvas, containerSizeRef.current);
+      if (canvasSizeRef.current !== null) {
+        const { containerSize, pixelDensityRatio } = canvasSizeRef.current;
+        context.resizeCanvas(canvas, containerSize, pixelDensityRatio);
       }
       const {
         promise: pointsRendererInitPromise,

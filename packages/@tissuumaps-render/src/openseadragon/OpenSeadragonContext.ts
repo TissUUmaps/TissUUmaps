@@ -331,6 +331,16 @@ export class OpenSeadragonContext {
   }
 
   /**
+   * Returns OpenSeadragon's pixel density ratio, i.e. the number of canvas
+   * pixels per screen-space pixel
+   *
+   * @returns The pixel density ratio
+   */
+  getPixelDensityRatio(): number {
+    return OpenSeadragon.pixelDensityRatio;
+  }
+
+  /**
    * Applies viewer options to the OpenSeadragon viewer and all existing tiled images
    *
    * For each option key, performs a shallow merge (one level deep) of nested objects

@@ -71,7 +71,7 @@ export function Viewer({
       setSVGViewport(viewport);
     };
     const updateContainerSize = (containerSize: Dims) => {
-      setGLContainerSize(containerSize);
+      setGLContainerSize(containerSize, os.context.getPixelDensityRatio());
       setSVGContainerSize(containerSize);
     };
     updateViewport(os.context.getViewport());

@@ -35,15 +35,20 @@ export class WebGLContext {
 
   /**
    * Resizes the canvas to match the given screen-space dimensions,
-   * accounting for `devicePixelRatio` and clamping to {@link _maxCanvasSize}
+   * accounting for the pixel density ratio and clamping to {@link _maxCanvasSize}
    *
    * @param canvas - The HTML canvas element to resize
    * @param newCanvasSize - Desired canvas size in screen-space pixels
+   * @param pixelDensityRatio - Canvas pixels per screen-space pixel
    * @returns `true` if the canvas size actually changed, `false` otherwise
    */
-  resizeCanvas(canvas: HTMLCanvasElement, newCanvasSize: Dims): boolean {
-    let width = Math.floor(newCanvasSize.width * window.devicePixelRatio);
-    let height = Math.floor(newCanvasSize.height * window.devicePixelRatio);
+  resizeCanvas(
+    canvas: HTMLCanvasElement,
+    newCanvasSize: Dims,
+    pixelDensityRatio: number,
+  ): boolean {
+    let width = Math.floor(newCanvasSize.width * pixelDensityRatio);
+    let height = Math.floor(newCanvasSize.height * pixelDensityRatio);
     if (width <= 0 || height <= 0) {
       width = 1;
       height = 1;
