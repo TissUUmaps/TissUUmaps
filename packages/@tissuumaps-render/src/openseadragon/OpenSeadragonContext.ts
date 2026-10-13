@@ -341,6 +341,55 @@ export class OpenSeadragonContext {
   }
 
   /**
+   * Sets OpenSeadragon's pixel density ratio and waits until the viewer has
+   * been redrawn at it
+   *
+   * The visible viewer is redrawn at the new ratio, loading finer tiles where
+   * needed; the viewport does not change. The ratio is global to OpenSeadragon,
+   * which has no ratio per viewer: it applies to every viewer on the page,
+   * including the navigator, which is resized along, and OpenSeadragon resets
+   * it to the screen's ratio on the next window resize.
+   *
+   * @param pixelDensityRatio - Canvas pixels per screen-space pixel
+   * @param options - Optional abort signal, which stops waiting but keeps the
+   * new ratio
+   * @returns A promise that resolves once every tiled image has been drawn at
+   * the new ratio
+   */
+  async setPixelDensityRatio(
+    pixelDensityRatio: number,
+    options?: { signal?: AbortSignal },
+  ): Promise<void> {
+    const { signal } = options ?? {};
+    signal?.throwIfAborted();
+    // OpenSeadragon resizes in its next update, and updates the loading state
+    // of the tiled images before it raises "viewport-change"
+    const resized = new Promise<void>((resolve) => {
+      const onViewportChange = () => {
+        this.viewer.removeHandler("viewport-change", onViewportChange);
+        resolve();
+      };
+      this.viewer.addHandler("viewport-change", onViewportChange);
+    });
+    // typed as a constant, as OpenSeadragon only ever assigns it itself
+    (OpenSeadragon as { pixelDensityRatio: number }).pixelDensityRatio =
+      pixelDensityRatio;
+    this.viewer.forceResize();
+    this.viewer.navigator.forceResize();
+    await AsyncUtils.raceSignal(resized, { signal });
+    const tiledImages = Array.from(
+      { length: this.viewer.world.getItemCount() },
+      (_, index) => this.viewer.world.getItemAt(index),
+    );
+    await AsyncUtils.raceSignal(
+      Promise.all(
+        tiledImages.map((tiledImage) => this._waitUntilDrawn(tiledImage)),
+      ),
+      { signal },
+    );
+  }
+
+  /**
    * Applies viewer options to the OpenSeadragon viewer and all existing tiled images
    *
    * For each option key, performs a shallow merge (one level deep) of nested objects
