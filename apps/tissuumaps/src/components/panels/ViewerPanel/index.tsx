@@ -197,10 +197,12 @@ export function ViewerPanel({ className }: ViewerPanelProps) {
       {/* not faded: the toolbar's menus and popovers render outside the
           viewer, and OpenSeadragon fades its controls once the pointer
           leaves it */}
-      <ViewerControl anchor={ViewerControlAnchor.TOP_RIGHT} autoFade={false}>
-        <ViewerToolbar
-          onResetViewport={() => viewerRef.current?.resetViewport()}
-        />
+      <ViewerControl
+        anchor={ViewerControlAnchor.TOP_RIGHT}
+        autoFade={false}
+        excludedFromCapture
+      >
+        <ViewerToolbar viewerRef={viewerRef} />
       </ViewerControl>
       {/* lines up to the right of the navigator while that keeps its default
           position, bottom left */}

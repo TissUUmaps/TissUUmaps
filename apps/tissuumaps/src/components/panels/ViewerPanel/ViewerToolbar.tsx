@@ -1,9 +1,13 @@
 import { HouseIcon } from "lucide-react";
+import type { RefObject } from "react";
+
+import type { OpenSeadragonContext } from "@tissuumaps/render";
 
 import { IconButton } from "@/components/common/icon-button";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
+import { CaptureViewportMenu } from "./CaptureViewportMenu";
 import { ColorbarsToggle } from "./ColorbarsToggle";
 import { InteractionModeMenu } from "./InteractionModeMenu";
 import { NavigatorToggle } from "./NavigatorToggle";
@@ -18,14 +22,11 @@ import { ScalebarToggle } from "./ScalebarToggle";
 const interactionModeMenuShown = false;
 
 export type ViewerToolbarProps = {
-  onResetViewport: () => void;
+  viewerRef: RefObject<OpenSeadragonContext | null>;
   className?: string;
 };
 
-export function ViewerToolbar({
-  onResetViewport,
-  className,
-}: ViewerToolbarProps) {
+export function ViewerToolbar({ viewerRef, className }: ViewerToolbarProps) {
   return (
     <div
       role="group"
@@ -41,10 +42,14 @@ export function ViewerToolbar({
           <Separator orientation="vertical" className="mx-0.5" />
         </>
       )}
-      <IconButton label="Reset view" onClick={onResetViewport}>
+      <IconButton
+        label="Reset view"
+        onClick={() => viewerRef.current?.resetViewport()}
+      >
         <HouseIcon />
       </IconButton>
       <PointSizePopover />
+      <CaptureViewportMenu viewerRef={viewerRef} />
       <Separator orientation="vertical" className="mx-0.5" />
       <NavigatorToggle />
       <ScalebarToggle />
