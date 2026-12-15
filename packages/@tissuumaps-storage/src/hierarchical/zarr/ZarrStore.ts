@@ -87,7 +87,7 @@ export class ZarrStore implements HierarchicalStore {
     });
     if (listableStore === null) {
       throw new Error(
-        "The Zarr store has no consolidated metadata, so its columns cannot be listed",
+        "No consolidated metadata found in the Zarr store, or access to it was denied",
       );
     }
     const groupPath = group !== "" ? `/${group}` : "";

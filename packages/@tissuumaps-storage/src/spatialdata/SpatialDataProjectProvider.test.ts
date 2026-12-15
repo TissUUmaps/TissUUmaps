@@ -87,11 +87,13 @@ function tableAttrs(
  * Stubs `fetch` to serve a Zarr v3 store, by default at {@link storeUrl}, with
  * consolidated metadata, whose groups have the given attributes by path
  *
- * The groups listing the elements of a kind are added as needed.
+ * The groups listing the elements of a kind are added as needed. Any other
+ * file is answered with the given status.
  */
 function stubStore(
   groups: Record<string, Record<string, unknown>>,
   url = storeUrl,
+  missingStatus = 404,
 ) {
   const nodes = new Map<string, Record<string, unknown>>();
   for (const [path, attributes] of Object.entries(groups)) {
@@ -131,7 +133,7 @@ function stubStore(
     return Promise.resolve(
       body !== undefined
         ? new Response(body)
-        : new Response(null, { status: 404, statusText: "Not Found" }),
+        : new Response(null, { status: missingStatus }),
     );
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -160,6 +162,14 @@ describe("SpatialDataProjectProvider", () => {
     it("supports the root group of a SpatialData store", async () => {
       stubStore({});
       expect(await provider.supports(storeUrl, null)).toBe(true);
+    });
+
+    it("supports a store on a server that forbids missing files", async () => {
+      stubStore({}, storeUrl, 403);
+      expect(await provider.supports(storeUrl, null)).toBe(true);
+      expect(
+        await provider.supports("https://data.example/other.zarr", null),
+      ).toBe(false);
     });
 
     it("does not support the group of an element", async () => {
@@ -320,6 +330,27 @@ describe("SpatialDataProjectProvider", () => {
           },
         },
       ]);
+    });
+
+    it("loads a store from a server that forbids missing files", async () => {
+      stubStore(
+        {
+          "images/image": rasterAttrs([
+            transformation("global", ["c", "y", "x"]),
+          ]),
+        },
+        storeUrl,
+        403,
+      );
+      const { project } = await provider.load(storeUrl);
+      expect(project.images).toMatchObject([{ name: "image" }]);
+    });
+
+    it("mentions denied access if no file of a store can be read", async () => {
+      stubStore({}, storeUrl, 403);
+      await expect(
+        provider.load("https://data.example/private.zarr"),
+      ).rejects.toThrow("access to it was denied");
     });
 
     it("links a table only to the polygons or labels it annotates alone", async () => {

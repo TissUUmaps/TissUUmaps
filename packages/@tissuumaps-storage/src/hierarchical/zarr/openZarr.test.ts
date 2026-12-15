@@ -72,6 +72,40 @@ function writeStore(group: string): Map<string, Uint8Array<ArrayBuffer>> {
 }
 
 /**
+ * Writes a Zarr v2 store with its metadata consolidated the way spatialdata
+ * writes it, under `zmetadata` without a leading dot, holding an int32 array
+ * `x` in the given group
+ *
+ * @returns The files of the store, by path below the store root
+ */
+function writeV2Store(group: string): Map<string, Uint8Array<ArrayBuffer>> {
+  const metadata: Record<string, unknown> = { ".zgroup": { zarr_format: 2 } };
+  const parts = group.split("/");
+  for (let i = 1; i <= parts.length; i++) {
+    const path = parts.slice(0, i).join("/");
+    metadata[`${path}/.zgroup`] = { zarr_format: 2 };
+  }
+  metadata[`${group}/.zattrs`] = tableAttrs;
+  metadata[`${group}/x/.zarray`] = {
+    zarr_format: 2,
+    shape: [3],
+    chunks: [3],
+    dtype: "<i4",
+    compressor: null,
+    fill_value: 0,
+    order: "C",
+    filters: null,
+  };
+  return new Map([
+    ...Object.entries(metadata).map(
+      ([path, node]) => [`/${path}`, toJson(node)] as const,
+    ),
+    ["/zmetadata", toJson({ zarr_consolidated_format: 1, metadata })],
+    [`/${group}/x/0`, new Uint8Array(new Int32Array([1, 2, 3]).buffer)],
+  ]);
+}
+
+/**
  * Stubs `fetch` to serve the files of a store below a URL path
  *
  * @param statusOf - The status of a missing path, 404 by default
@@ -197,21 +231,32 @@ describe("openZarr", () => {
         "https://example.org/my%20data/sdata.zarr/tables/my%20table",
       ),
     );
-    expect(fetchMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        url: "https://example.org/my%20data/sdata.zarr/zarr.json",
-      }),
+    expect(fetchMock.mock.calls.map(([request]) => request.url)).toContain(
+      "https://example.org/my%20data/sdata.zarr/zarr.json",
     );
   });
 
   it("walks past failures other than missing files", async () => {
     serveStore("/data/sdata.zarr", writeStore("tables/adata"), (path) =>
-      path.startsWith("/data/sdata.zarr/tables/") ? 403 : 404,
+      path.startsWith("/data/sdata.zarr/tables/") ? 500 : 404,
     );
     await expectTable(
       await openZarr("https://example.org/data/sdata.zarr/tables/adata"),
     );
   });
+
+  it.each([
+    ["v2", writeV2Store],
+    ["v3", writeStore],
+  ])(
+    "opens a %s store from a server that forbids missing files",
+    async (_, write) => {
+      serveStore("/data/sdata.zarr", write("tables/adata"), () => 403);
+      await expectTable(
+        await openZarr("https://example.org/data/sdata.zarr/tables/adata"),
+      );
+    },
+  );
 
   it("rejects if no store has consolidated metadata", async () => {
     const files = writeStore("tables/adata");
