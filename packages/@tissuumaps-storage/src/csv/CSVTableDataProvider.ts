@@ -10,6 +10,7 @@ import {
   ArrayUtils,
   AsyncUtils,
   type DataProviderLoadOptions,
+  HTTPUtils,
   type IDArray,
   NumberUtils,
   SourceUtils,
@@ -273,7 +274,10 @@ export class CSVTableDataProvider implements TableDataProvider<
       const { url } = source;
       if (onProgress !== undefined) {
         try {
-          const headResponse = await fetch(url, { method: "HEAD", signal });
+          const headResponse = await HTTPUtils.fetchOrThrow(url, {
+            method: "HEAD",
+            signal,
+          });
           const contentLength = headResponse.headers.get("Content-Length");
           if (contentLength !== null) {
             byteLength = Number(contentLength);

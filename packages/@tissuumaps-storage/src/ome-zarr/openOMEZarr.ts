@@ -1,10 +1,8 @@
-// only this subpath: the fork ships TypeScript sources, and those of the other
-// stores fail our type-checking
-import FileSystemHandleStore from "@zarrita/storage/fs-handle";
 import { type OMEZarr, OMEZarrTileSource } from "omezarr-tilesource";
 
 import { SourceUtils } from "@tissuumaps/core";
 
+import { ZarrUtils } from "../hierarchical/zarr/ZarrUtils";
 import { OMEZarrUtils } from "./OMEZarrUtils";
 
 /**
@@ -15,8 +13,8 @@ import { OMEZarrUtils } from "./OMEZarrUtils";
  * opened as a remote zipped OME-Zarr file if it has the zipped OME-Zarr
  * extension in any case (see `OMEZarrUtils.isZipSource`), and as a remote
  * OME-Zarr store otherwise; a file in the open workspace as a zipped OME-Zarr
- * file, and a directory in the open workspace as an OME-Zarr store (see
- * `FileSystemHandleStore`).
+ * file, and a directory in the open workspace as an OME-Zarr store. See
+ * {@link ZarrUtils.createStore} for how stores are read.
  *
  * The tile sources opened for the image share the loaded image instead of
  * loading it from its URL (see `OMEZarrTileSource.open`), but need an absolute
@@ -46,9 +44,8 @@ export async function openOMEZarr(
   );
   if (typeof resolvedSource === "string") {
     const zip = OMEZarrUtils.isZipSource(normalizedSource);
-    const loaded = await OMEZarrTileSource.loadOMEZarr(resolvedSource, zip, {
-      signal,
-    });
+    const store = zip ? resolvedSource : ZarrUtils.createStore(resolvedSource);
+    const loaded = await OMEZarrTileSource.loadOMEZarr(store, zip, { signal });
     return { loaded, url: resolvedSource, zip };
   }
   const url = `urn:uuid:${crypto.randomUUID()}`;
@@ -59,7 +56,7 @@ export async function openOMEZarr(
     return { loaded, url, zip: true };
   }
   const loaded = await OMEZarrTileSource.loadOMEZarr(
-    new FileSystemHandleStore(resolvedSource),
+    ZarrUtils.createStore(resolvedSource),
     false,
     { signal },
   );

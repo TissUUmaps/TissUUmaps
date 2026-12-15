@@ -36,6 +36,14 @@ One profile is detected from the store's attributes:
 
 AnnData objects are recognized and decoded as in [HDF5](./hdf5.md#anndata) files, whether the source points at one or at a store containing them, including their sections.
 
+## Remote stores
+
+Reading a store involves requesting files that may not exist, such as the metadata of another Zarr version or chunks that were never written. A file is missing if the server answers Not Found (404), Gone (410) or Forbidden (403), which object stores answer for missing files if listing is not allowed. Any other error response fails the read.
+
+Chunks that are missing are filled with the array's fill value. As a forbidden file cannot be told from a missing one, chunks that exist but must not be accessed look empty too.
+
+Servers on another origin must send CORS headers with error responses as well, as the browser hides the status otherwise.
+
 ## Example
 
 A project showing the spots of the table of a SpatialData store as points, placed by their spatial coordinates and colored by cluster:

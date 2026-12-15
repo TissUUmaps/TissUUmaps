@@ -248,6 +248,7 @@ export { ColorUtils } from "./utils/ColorUtils";
 export { ConfigUtils } from "./utils/ConfigUtils";
 export { GeometryUtils } from "./utils/GeometryUtils";
 export { type Fmix32Config, HashUtils } from "./utils/HashUtils";
+export { HTTPUtils } from "./utils/HTTPUtils";
 export { ImageUtils } from "./utils/ImageUtils";
 export { JSONUtils } from "./utils/JSONUtils";
 export { MathUtils } from "./utils/MathUtils";

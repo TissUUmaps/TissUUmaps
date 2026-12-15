@@ -362,7 +362,7 @@ describe("ZarrStore", () => {
       const map = writeV2Fixture();
       map.delete("/.zmetadata");
       await expect(openFixture(map)).rejects.toThrow(
-        "no consolidated metadata",
+        "No consolidated metadata found",
       );
     });
 

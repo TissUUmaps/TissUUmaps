@@ -1,11 +1,7 @@
-// only this subpath: the fork ships TypeScript sources, and those of the other
-// stores fail our type-checking
-import FileSystemHandleStore from "@zarrita/storage/fs-handle";
-import * as zarr from "zarrita";
-
 import { SourceUtils } from "@tissuumaps/core";
 
 import { ZarrStore } from "./ZarrStore";
+import { ZarrUtils } from "./ZarrUtils";
 
 /**
  * Opens the Zarr store a data source points to
@@ -15,8 +11,8 @@ import { ZarrStore } from "./ZarrStore";
  * The source and then each of its ancestors are tried as the store root; the
  * path below the first one that opens becomes the root of the table.
  *
- * A URL is read with fetch requests, a directory in the open workspace through
- * its handle (see `FileSystemHandleStore`).
+ * See {@link ZarrUtils.createStore} for how URLs and directories in the open
+ * workspace are read.
  *
  * @param normalizedSource - The normalized source of the data source to open
  * @param options - `signal` aborts the load; `workspace` is the directory
@@ -45,10 +41,7 @@ export async function openZarr(
         workspace,
         { signal },
       );
-      const store =
-        typeof resolvedRootSource === "string"
-          ? new zarr.FetchStore(resolvedRootSource)
-          : new FileSystemHandleStore(resolvedRootSource);
+      const store = ZarrUtils.createStore(resolvedRootSource);
       return await ZarrStore.open(store, groupSegments.join("/"), { signal });
     } catch (error) {
       signal?.throwIfAborted();
@@ -61,8 +54,9 @@ export async function openZarr(
     rootSource = parent.parentSource;
     groupSegments.unshift(parent.name);
   }
-  throw new Error(
-    `No Zarr store with consolidated metadata found at '${normalizedSource}' or above it`,
-    { cause: sourceError },
-  );
+  let message = `No Zarr store with consolidated metadata found at '${normalizedSource}' or above it`;
+  if (!SourceUtils.isWorkspacePath(normalizedSource)) {
+    message += ", or access to it was denied";
+  }
+  throw new Error(message, { cause: sourceError });
 }

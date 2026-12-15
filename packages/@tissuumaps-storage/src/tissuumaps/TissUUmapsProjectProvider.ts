@@ -1,4 +1,5 @@
 import {
+  HTTPUtils,
   JSONUtils,
   type Project,
   type ProjectProvider,
@@ -56,12 +57,7 @@ export class TissUUmapsProjectProvider implements ProjectProvider {
       signal?.throwIfAborted(); // text() does not throw on abort
       source = normalizedSource;
     } else {
-      const response = await fetch(url, { signal });
-      if (!response.ok) {
-        throw new Error(
-          `Failed to load project from '${url}': ${response.status} ${response.statusText}`,
-        );
-      }
+      const response = await HTTPUtils.fetchOrThrow(url, { signal });
       rawProjectJSON = await response.text(); // throws on abort
       // response.url is empty for responses that are not the result of a request
       source = response.url || url;

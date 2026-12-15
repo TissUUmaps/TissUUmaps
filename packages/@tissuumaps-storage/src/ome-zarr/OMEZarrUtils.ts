@@ -1,7 +1,8 @@
-import FileSystemHandleStore from "@zarrita/storage/fs-handle";
 import * as zarr from "zarrita";
 
 import { SourceUtils } from "@tissuumaps/core";
+
+import { ZarrUtils } from "../hierarchical/zarr/ZarrUtils";
 
 /**
  * Reads what OME-Zarr data sources are and what their images are named,
@@ -120,10 +121,7 @@ export class OMEZarrUtils {
       workspace,
       { signal },
     );
-    const store =
-      typeof directory === "string"
-        ? new zarr.FetchStore(directory)
-        : new FileSystemHandleStore(directory);
+    const store = ZarrUtils.createStore(directory);
     let attributes: Record<string, unknown>;
     try {
       attributes = (await zarr.open(store, { kind: "group", signal })).attrs;

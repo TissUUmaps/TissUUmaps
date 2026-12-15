@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { OMEZarrUtils } from "./OMEZarrUtils";
 
@@ -34,6 +34,10 @@ function makeDir(entries: FakeEntries): FileSystemDirectoryHandle {
 const multiscales = [{ axes: [], datasets: [] }];
 
 describe("OMEZarrUtils", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   describe("isStoreSource", () => {
     it("checks every segment for the Zarr store extension", () => {
       expect(OMEZarrUtils.isStoreSource("/a/image.ome.zarr")).toBe(true);
@@ -121,6 +125,28 @@ describe("OMEZarrUtils", () => {
     it("returns undefined for a directory that is no Zarr group", async () => {
       await expect(
         OMEZarrUtils.readAttributes("/none.zarr", workspace),
+      ).resolves.toBeUndefined();
+    });
+
+    it("reads remote groups from a server that forbids missing files", async () => {
+      vi.stubGlobal("fetch", (request: Request) =>
+        Promise.resolve(
+          request.url === "https://data.example/v05.zarr/zarr.json"
+            ? new Response(
+                JSON.stringify({
+                  zarr_format: 3,
+                  node_type: "group",
+                  attributes: { ome: { multiscales } },
+                }),
+              )
+            : new Response(null, { status: 403 }),
+        ),
+      );
+      await expect(
+        OMEZarrUtils.readAttributes("https://data.example/v05.zarr", null),
+      ).resolves.toEqual({ multiscales });
+      await expect(
+        OMEZarrUtils.readAttributes("https://data.example/none.zarr", null),
       ).resolves.toBeUndefined();
     });
 

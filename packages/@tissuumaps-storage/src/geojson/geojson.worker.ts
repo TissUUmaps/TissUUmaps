@@ -1,6 +1,6 @@
 import type { Feature, GeoJSON, Geometry } from "geojson";
 
-import type { IDArray, ShapesGeometry } from "@tissuumaps/core";
+import { HTTPUtils, type IDArray, type ShapesGeometry } from "@tissuumaps/core";
 
 import {
   ShapesGeometryBuilder,
@@ -134,12 +134,7 @@ async function handleFileRequest(
       reader.readAsText(file);
     });
   } else if (request.url !== undefined) {
-    const r = await fetch(request.url);
-    if (!r.ok) {
-      throw new Error(
-        `Failed to load GeoJSON from '${request.url}': ${r.status} ${r.statusText}`,
-      );
-    }
+    const r = await HTTPUtils.fetchOrThrow(request.url);
     if (r.body === null) {
       throw new Error(`Response for '${request.url}' has no body`);
     }

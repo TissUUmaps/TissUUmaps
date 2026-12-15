@@ -1,6 +1,3 @@
-// only this subpath: the fork ships TypeScript sources, and those of the other
-// stores fail our type-checking
-import FileSystemHandleStore from "@zarrita/storage/fs-handle";
 import * as zarr from "zarrita";
 
 import {
@@ -24,6 +21,7 @@ import {
   type ZarrTableDataSource,
   zarrTableDataSourceType,
 } from "../hierarchical/zarr/ZarrTableDataSource";
+import { ZarrUtils } from "../hierarchical/zarr/ZarrUtils";
 import { omeZarrImageDataSourceType } from "../ome-zarr/OMEZarrImageDataSource";
 import { omeZarrLabelsDataSourceType } from "../ome-zarr/OMEZarrLabelsDataSource";
 import { ParquetShapesDataProvider } from "../parquet/ParquetShapesDataProvider";
@@ -255,9 +253,7 @@ export class SpatialDataProjectProvider implements ProjectProvider {
         { signal },
       );
     }
-    return typeof directory === "string"
-      ? new zarr.FetchStore(directory)
-      : new FileSystemHandleStore(directory);
+    return ZarrUtils.createStore(directory);
   }
 
   /**
