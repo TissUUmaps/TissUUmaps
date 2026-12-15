@@ -1,3 +1,5 @@
+import { HTTPUtils } from "@tissuumaps/core";
+
 /**
  * Finds the files of a Dask dataset, the directory that Dask's `to_parquet`
  * writes, with one Parquet file per partition, numbered from zero
@@ -13,13 +15,6 @@ export class DaskUtils {
 
   /** The bytes every Parquet file starts with */
   private static readonly _parquetMagic = "PAR1";
-
-  /**
-   * The HTTP statuses that mean a file is missing: besides Not Found and Gone,
-   * Forbidden, which object stores answer for a missing key when listing is
-   * not allowed, and web servers for a directory without an index page
-   */
-  private static readonly _missingFileStatuses = new Set([403, 404, 410]);
 
   /**
    * The HTTP status that means a file is shorter than the requested range, and
@@ -74,10 +69,10 @@ export class DaskUtils {
    * Parquet file, and otherwise its partition files are requested in order
    * until one is missing. Dask numbers the partitions without gaps, so the
    * first missing one ends the dataset. Each check requests the first bytes of
-   * a file only. A file counts as missing if the server answers that it is
-   * (see {@link DaskUtils._missingFileStatuses}), or with a response that does
-   * not start like a Parquet file (e.g. a directory listing, a web page that a
-   * server answers with for any path, or an answer that the file is too short).
+   * a file only. A file counts as missing if the server answers that it is, or
+   * with a response that does not start like a Parquet file (e.g. a directory
+   * listing, a web page that a server answers with for any path, or an answer
+   * that the file is too short).
    *
    * @param url - The URL of the Parquet file or Dask dataset directory
    * @param options - Optional request headers and abort signal
@@ -140,15 +135,15 @@ export class DaskUtils {
     const { headers, signal } = options ?? {};
     signal?.throwIfAborted();
     const magic = new TextEncoder().encode(DaskUtils._parquetMagic);
-    const response = await fetch(url, {
+    const response = await HTTPUtils.fetchIfExists(url, {
       headers: { ...headers, Range: `bytes=0-${magic.length - 1}` },
       signal,
     });
     if (
-      DaskUtils._missingFileStatuses.has(response.status) ||
+      response === null ||
       response.status === DaskUtils._rangeNotSatisfiableStatus
     ) {
-      await response.body?.cancel();
+      await response?.body?.cancel();
       return false;
     }
     if (!response.ok) {
