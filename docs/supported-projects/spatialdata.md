@@ -13,7 +13,7 @@ A store is opened or imported like any project (see [Projects](../concepts/proje
 - From a URL, with Open or Import, or with the `spatialdata` GET parameter, e.g. `?spatialdata=https://example.org/data.zarr`.
 - From a folder, by dropping the store's folder on the Project panel: inside the workspace, it is opened or imported; otherwise, it can be opened as the workspace and as a project at once.
 
-A store is recognized by the SpatialData attributes of its root group. Its elements are listed from its consolidated metadata, which spatialdata writes by default.
+A store is recognized by the SpatialData attributes of its root group. Its elements are listed from its consolidated metadata, which spatialdata writes by default. See [Zarr](../supported-data/zarr.md#remote-stores) for what servers have to answer for missing files.
 
 The data sources of the project are relative to the store's location, e.g. `data.zarr/images/he` for a store at `https://example.org/data.zarr`, or `images/he` for a store that is the workspace.
 

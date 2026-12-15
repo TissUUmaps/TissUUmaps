@@ -22,6 +22,8 @@ OME-Zarr data sources have the `type` `"ome-zarr"` and accept the following fiel
 
 A URL `source` refers to a remote OME-Zarr store, or to a remote zipped OME-Zarr file if its last path segment has the `.ozx` extension, in any case (e.g. `image.OZX`). A `source` that resolves to a directory in the open workspace is opened as an OME-Zarr store, and one that resolves to a file as a zipped OME-Zarr file.
 
+Remote stores are read as described for [Zarr](./zarr.md#remote-stores), including which files count as missing; missing chunks show the array's fill value.
+
 The `source` has to point to a **multiscales image**, i.e. the Zarr group holding the `multiscales` metadata. Plate (HCS) groups and `bioformats2raw.layout` groups are not opened directly; point to one of the images they contain instead.
 
 ## Images
