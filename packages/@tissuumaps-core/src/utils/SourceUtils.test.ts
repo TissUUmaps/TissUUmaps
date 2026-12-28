@@ -931,6 +931,15 @@ describe("SourceUtils", () => {
       ).toMatch(new RegExp(`^my cells-v2-csv-${uuid}$`));
     });
 
+    it("replaces colons, which IDs must not contain", () => {
+      expect(SourceUtils.createID("/a/sample1:ch2.tif")).toMatch(
+        new RegExp(`^sample1-ch2-tif-${uuid}$`),
+      );
+      expect(
+        SourceUtils.createID("https://data.example/a/sample1%3Ach2.tif"),
+      ).toMatch(new RegExp(`^sample1-ch2-tif-${uuid}$`));
+    });
+
     it("falls back to the UUID alone", () => {
       expect(SourceUtils.createID(undefined)).toMatch(new RegExp(`^${uuid}$`));
       expect(SourceUtils.createID("data:text/csv,a")).toMatch(

@@ -517,8 +517,8 @@ export class SourceUtils {
   /**
    * Creates a unique ID for an object, named after its source
    *
-   * The ID is the file name of the source with every `.` replaced by `-`,
-   * followed by a random UUID, so `cells.ome.zarr` gives e.g.
+   * The ID is the file name of the source with every `.` and `:` replaced by
+   * `-`, followed by a random UUID, so `cells.ome.zarr` gives e.g.
    * `cells-ome-zarr-0f8e…`. The UUID keeps the ID unique, also against the IDs
    * of deleted objects that may still be referenced, and against the IDs of
    * objects of other projects. Without a source, or for URLs without a path,
@@ -535,7 +535,7 @@ export class SourceUtils {
         ? SourceUtils.getPathSegments(normalizedSource).at(-1)
         : undefined;
     const uuid = crypto.randomUUID();
-    return fileName ? `${fileName.replaceAll(".", "-")}-${uuid}` : uuid;
+    return fileName ? `${fileName.replaceAll(/[.:]/g, "-")}-${uuid}` : uuid;
   }
 
   /**
